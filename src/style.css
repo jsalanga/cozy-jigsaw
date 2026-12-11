@@ -232,8 +232,9 @@ h3 {
 }
 .tile {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  /* Block, not a column flexbox: Safari 15-16 ignores aspect-ratio on stretched
+     flex items, which collapsed the thumbnail box to zero height. */
+  display: block;
   width: 100%;
   padding: 0;
   border: none;
@@ -253,6 +254,7 @@ h3 {
 }
 .tile-img {
   display: block;
+  width: 100%;
   aspect-ratio: 4 / 3;
   background: #efe3d2;
 }
@@ -348,8 +350,7 @@ h3 {
 .continue-card {
   flex: 0 0 auto;
   width: min(72vw, 260px);
-  display: flex;
-  flex-direction: column;
+  display: block;
   padding: 0;
   border: 3px solid var(--accent);
   border-radius: var(--radius);
@@ -362,6 +363,7 @@ h3 {
 .continue-img {
   aspect-ratio: 16 / 10;
   display: block;
+  width: 100%;
 }
 .continue-img img {
   width: 100%;
