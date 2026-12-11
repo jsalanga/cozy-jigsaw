@@ -60,8 +60,23 @@ export function setupServiceWorker(): void {
       });
     },
     onRegisteredSW(_url, reg) {
-      // Check for updates now and then while the app stays open.
-      if (reg) setInterval(() => void reg.update().catch(() => {}), 60 * 60 * 1000);
+      if (!reg) return;
+      let lastCheck = Date.now();
+      const check = () => {
+        if (!navigator.onLine) return;
+        lastCheck = Date.now();
+        void reg.update().catch(() => {});
+      };
+      // Check now and then while the app stays open…
+      setInterval(check, 60 * 60 * 1000);
+      // …and whenever it comes back to the foreground. Home-screen apps on iOS
+      // resume without reloading and pause timers, so this is how they notice
+      // a new version.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && Date.now() - lastCheck > 60 * 1000) {
+          check();
+        }
+      });
     },
   });
 }
