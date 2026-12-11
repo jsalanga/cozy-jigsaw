@@ -4,6 +4,7 @@ import { bestTimeKey, type Helpers, type SaveData } from '../core/save';
 import { Game, type Insets } from '../game/Game';
 import { sfx } from '../audio/sfx';
 import { markCompleted, recordTime } from '../storage/records';
+import { stashSave } from '../storage/saves';
 import { getFlag, isReducedMotion, isTimerVisible, setFlag } from '../storage/settings';
 import { confetti } from './confetti';
 import { formatTime, h, svg } from './dom';
@@ -210,6 +211,7 @@ export class PlayView {
 
   private onVisibility = (): void => {
     if (document.hidden) {
+      this.stash();
       this.game?.pause();
       sfx.suspend();
       void this.releaseWakeLock();
@@ -221,8 +223,15 @@ export class PlayView {
   };
 
   private onPageHide = (): void => {
+    this.stash();
     this.game?.flushSave();
   };
+
+  /** Synchronous safety copy of the current state (see stashSave). */
+  private stash(): void {
+    const g = this.game;
+    if (g && g.isReady && !g.isWon) stashSave(g.snapshot());
+  }
 
   private async requestWakeLock(): Promise<void> {
     if (this.disposed || document.hidden || this.menu || this.wakeLock) return;

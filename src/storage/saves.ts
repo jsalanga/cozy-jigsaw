@@ -1,7 +1,46 @@
 import { parseSave, type SaveData } from '../core/save';
 import { requestPersistence, savesTable } from './db';
 
+const STASH = 'jigsaw:pendingSave:';
+
+/**
+ * Synchronous last-moment copy for page unload, where an IndexedDB write might not finish.
+ * It is folded back into IndexedDB on the next start.
+ */
+export function stashSave(s: SaveData): void {
+  try {
+    localStorage.setItem(STASH + s.key, JSON.stringify(s));
+  } catch {
+    /* storage full or unavailable */
+  }
+}
+
+async function applyStashed(): Promise<void> {
+  let keys: string[] = [];
+  try {
+    keys = Object.keys(localStorage).filter((k) => k.startsWith(STASH));
+  } catch {
+    return;
+  }
+  for (const k of keys) {
+    const s = parseSave(localStorage.getItem(k));
+    localStorage.removeItem(k);
+    if (!s) continue;
+    const current = parseSave(await savesTable.get(s.key));
+    if (!current || current.updatedAt <= s.updatedAt) await savesTable.set(s.key, s);
+  }
+}
+
+export function clearStashed(key: string): void {
+  try {
+    localStorage.removeItem(STASH + key);
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function listSaves(): Promise<SaveData[]> {
+  await applyStashed();
   const out: SaveData[] = [];
   for (const [key, raw] of await savesTable.entries()) {
     const s = parseSave(raw);
@@ -16,6 +55,7 @@ export async function listSaves(): Promise<SaveData[]> {
 }
 
 export async function getSave(key: string): Promise<SaveData | null> {
+  await applyStashed();
   const raw = await savesTable.get(key);
   if (raw === undefined) return null;
   const s = parseSave(raw);
@@ -28,4 +68,7 @@ export async function putSave(s: SaveData): Promise<void> {
   void requestPersistence();
 }
 
-export const deleteSave = (key: string): Promise<void> => savesTable.delete(key);
+export async function deleteSave(key: string): Promise<void> {
+  clearStashed(key);
+  await savesTable.delete(key);
+}

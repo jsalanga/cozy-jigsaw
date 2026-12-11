@@ -618,7 +618,7 @@ export class Game {
     };
   }
 
-  scheduleSave(delay = 700): void {
+  scheduleSave(delay = 300): void {
     if (!this.interactive && !this.won) return;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flushSave(), delay);

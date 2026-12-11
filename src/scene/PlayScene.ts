@@ -231,7 +231,8 @@ export class PlayScene {
     const tableMat = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.78, metalness: 0 });
     const table = new THREE.Mesh(new THREE.PlaneGeometry(size, size), tableMat);
     table.rotation.x = -Math.PI / 2;
-    table.position.y = -0.002;
+    // Keep clear gaps between the flat layers so they never z-fight when zoomed far out.
+    table.position.y = -this.cell * 0.03;
     table.receiveShadow = true;
     this.scene.add(table);
     this.disposables.push(wood, tableMat, table.geometry);
@@ -258,7 +259,7 @@ export class PlayScene {
       depthWrite: false,
     });
     this.ghost = new THREE.Mesh(this.boardPlane(), this.ghostMat);
-    this.ghost.position.y = 0.002;
+    this.ghost.position.y = this.cell * 0.008;
     this.ghost.visible = false;
     this.scene.add(this.ghost);
     this.disposables.push(this.ghostMat, this.ghost.geometry);
@@ -757,6 +758,13 @@ export class PlayScene {
     const d = this.dist;
     this.camera.position.set(this.target.x, d * Math.cos(TILT), this.target.y + d * Math.sin(TILT));
     this.camera.lookAt(this.target.x, 0, this.target.y);
+    // Depth precision follows the zoom: near plane scales with distance.
+    const near = Math.max(0.05, d * 0.25);
+    if (Math.abs(this.camera.near - near) > 1e-6) {
+      this.camera.near = near;
+      this.camera.far = d * 6 + 50;
+      this.camera.updateProjectionMatrix();
+    }
     this.camera.updateMatrixWorld();
   }
 
@@ -1084,7 +1092,7 @@ export class PlayScene {
           const h = lh * l.amount;
           const s = this.cell * (1.15 + l.amount * 0.45);
           t.makeScale(s, 1, s);
-          t.setPosition(x + h * 0.32, 0.004, z + h * 0.22);
+          t.setPosition(x + h * 0.32, this.cell * 0.012, z + h * 0.22);
           blobs.setMatrixAt(blobCount++, t);
           blobAmount = Math.max(blobAmount, l.amount);
         }
