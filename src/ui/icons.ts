@@ -47,6 +47,7 @@ export const icons = {
   trophy: s(
     '<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/>',
   ),
+  info: s('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>'),
   check: s('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   up: s('<path d="M6 15l6-6 6 6"/>'),
   download: s('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),

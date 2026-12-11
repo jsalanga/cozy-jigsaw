@@ -62,7 +62,7 @@ export function openSettings(app: App): void {
     h(
       'details',
       { class: 'about' },
-      h('summary', null, 'About & credits'),
+      h('summary', null, svg(icons.info), h('span', { class: 'row-label' }, 'About & credits')),
       h(
         'p',
         null,

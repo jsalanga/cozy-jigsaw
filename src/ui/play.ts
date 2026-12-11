@@ -55,7 +55,8 @@ export class PlayView {
       'Sound',
       () => this.toggleSound(),
       {
-        class: 'hud-btn',
+        class: 'tray-btn',
+        showLabel: true,
         pressed: app.settings.sound,
       },
     );
