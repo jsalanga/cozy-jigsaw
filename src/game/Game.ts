@@ -91,7 +91,13 @@ export class Game {
     this.helpers = { ...s.helpers };
     this.elapsedBase = s.elapsedMs;
     this.rng = mulberry32(deriveSeed(s.seed, Date.now() & 0xffff));
-    this.model = new PuzzleModel({ rows: s.rows, cols: s.cols, seed: s.seed, width: s.width, height: s.height });
+    this.model = new PuzzleModel({
+      rows: s.rows,
+      cols: s.cols,
+      seed: s.seed,
+      width: s.width,
+      height: s.height,
+    });
     if (!opts.isNew) this.model.setGroups(s.groups);
     this.scene = new PlayScene(container, {
       model: this.model,
@@ -172,7 +178,9 @@ export class Game {
   }
 
   get elapsedMs(): number {
-    return this.elapsedBase + (this.runningSince !== null ? performance.now() - this.runningSince : 0);
+    return (
+      this.elapsedBase + (this.runningSince !== null ? performance.now() - this.runningSince : 0)
+    );
   }
 
   get isWon(): boolean {
@@ -288,7 +296,14 @@ export class Game {
       const [a, b] = [...this.pointers.values()];
       const mid = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
       const anchor = this.scene.screenToWorld(mid.x, mid.y, 0);
-      if (anchor) this.mode = { kind: 'pinch', a: a!.id, b: b!.id, anchor, dist: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
+      if (anchor)
+        this.mode = {
+          kind: 'pinch',
+          a: a!.id,
+          b: b!.id,
+          anchor,
+          dist: Math.hypot(a!.x - b!.x, a!.y - b!.y),
+        };
       return;
     }
 
@@ -296,14 +311,30 @@ export class Game {
     const piece = world && this.interactive && !this.won ? this.model.pick(world.x, world.y) : -1;
     if (e.button === 1 || e.button === 2) {
       const anchor = this.scene.screenToWorld(e.clientX, e.clientY, 0);
-      if (anchor) this.mode = { kind: 'pan', pointer: e.pointerId, anchor, moved: false, piece, button: e.button };
+      if (anchor)
+        this.mode = {
+          kind: 'pan',
+          pointer: e.pointerId,
+          anchor,
+          moved: false,
+          piece,
+          button: e.button,
+        };
       return;
     }
     if (piece >= 0 && world) {
       this.startDrag(e.pointerId, piece, world);
     } else {
       const anchor = this.scene.screenToWorld(e.clientX, e.clientY, 0);
-      if (anchor) this.mode = { kind: 'pan', pointer: e.pointerId, anchor, moved: false, piece: -1, button: e.button };
+      if (anchor)
+        this.mode = {
+          kind: 'pan',
+          pointer: e.pointerId,
+          anchor,
+          moved: false,
+          piece: -1,
+          button: e.button,
+        };
     }
   };
 
@@ -360,8 +391,8 @@ export class Game {
     this.model.moveGroup(m.group, w.x + m.grabOffset.x, w.y + m.grabOffset.y);
     const now = performance.now();
     const dt = Math.max(8, now - m.lastT);
-    const vx = ((w.x - m.lastWorld.x) / dt) * 16 / this.scene.cell;
-    const vz = ((w.y - m.lastWorld.y) / dt) * 16 / this.scene.cell;
+    const vx = (((w.x - m.lastWorld.x) / dt) * 16) / this.scene.cell;
+    const vz = (((w.y - m.lastWorld.y) / dt) * 16) / this.scene.cell;
     m.lastWorld = w;
     m.lastT = now;
     this.scene.followGroup(m.group, 0);
@@ -398,7 +429,9 @@ export class Game {
     this.pointers.delete(e.pointerId);
     const m = this.mode;
     if (!p) return;
-    const quick = performance.now() - p.t < TAP_TIME && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) <= TAP_SLOP;
+    const quick =
+      performance.now() - p.t < TAP_TIME &&
+      Math.hypot(e.clientX - p.sx, e.clientY - p.sy) <= TAP_SLOP;
     if (m.kind === 'drag' && m.pointer === e.pointerId) {
       if (quick && this.save.rotation) {
         this.endDrag(false);
@@ -407,7 +440,8 @@ export class Game {
         this.endDrag(true);
       }
     } else if (m.kind === 'pan' && m.pointer === e.pointerId) {
-      if (!m.moved && m.button === 2 && m.piece >= 0 && this.save.rotation) this.rotateGroupOf(m.piece);
+      if (!m.moved && m.button === 2 && m.piece >= 0 && this.save.rotation)
+        this.rotateGroupOf(m.piece);
       this.mode = { kind: 'none' };
     } else if (m.kind === 'pinch') {
       // Continue panning with the remaining finger.
@@ -429,7 +463,8 @@ export class Game {
     this.pointers.delete(e.pointerId);
     const m = this.mode;
     if (m.kind === 'drag' && m.pointer === e.pointerId) this.endDrag(true);
-    else if ((m.kind === 'pan' && m.pointer === e.pointerId) || m.kind === 'pinch') this.mode = { kind: 'none' };
+    else if ((m.kind === 'pan' && m.pointer === e.pointerId) || m.kind === 'pinch')
+      this.mode = { kind: 'none' };
   };
 
   private onLostCapture = (e: PointerEvent): void => {
@@ -550,7 +585,11 @@ export class Game {
     if (id !== undefined) {
       this.scene.computeContentBounds();
       await new Promise<void>((resolve) =>
-        this.scene.animatePieces(this.model.group(id)!.pieces, { duration: 600, ease: easeOutCubic, done: resolve }),
+        this.scene.animatePieces(this.model.group(id)!.pieces, {
+          duration: 600,
+          ease: easeOutCubic,
+          done: resolve,
+        }),
       );
     }
     this.scheduleSave(0);

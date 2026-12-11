@@ -30,7 +30,8 @@ export function woodTexture(maxAniso: number): THREE.Texture {
       y0 = Math.floor(gy);
     const fx = gx - x0,
       fy = gy - y0;
-    const s = (i: number, j: number) => noise[((j % grid) + grid) % grid * grid + (((i % grid) + grid) % grid)]!;
+    const s = (i: number, j: number) =>
+      noise[(((j % grid) + grid) % grid) * grid + (((i % grid) + grid) % grid)]!;
     const sx = fx * fx * (3 - 2 * fx),
       sy = fy * fy * (3 - 2 * fy);
     const a = s(x0, y0) + (s(x0 + 1, y0) - s(x0, y0)) * sx;
@@ -45,7 +46,11 @@ export function woodTexture(maxAniso: number): THREE.Texture {
       const n = nAt(x, y * 4);
       const grain =
         0.5 +
-        0.5 * Math.sin((py * 9 + n * 2.2 + plankPhase[p]!) * Math.PI * 2 + Math.sin((x / W) * Math.PI * 2 * 2) * 0.8);
+        0.5 *
+          Math.sin(
+            (py * 9 + n * 2.2 + plankPhase[p]!) * Math.PI * 2 +
+              Math.sin((x / W) * Math.PI * 2 * 2) * 0.8,
+          );
       const fine = nAt(x * 8, y * 0.5);
       const v = tone * (0.86 + grain * 0.1 + fine * 0.06);
       const seam = py < 0.012 || py > 0.988 ? 0.72 : 1;

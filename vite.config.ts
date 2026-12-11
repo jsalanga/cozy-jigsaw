@@ -12,7 +12,7 @@ const THEME = '#f7efe3';
 
 /** Regenerates the catalog when the dev server starts and whenever catalog/ changes. */
 function catalogPlugin(): Plugin {
-  const dir = resolve(__dirname, 'catalog');
+  const dir = resolve(import.meta.dirname, 'catalog');
   let timer: ReturnType<typeof setTimeout> | undefined;
   return {
     name: 'puzzle-catalog',
@@ -78,6 +78,7 @@ export default defineConfig({
         globIgnores: ['catalog/full/**'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        clientsClaim: true,
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {

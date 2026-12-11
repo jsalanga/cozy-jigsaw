@@ -16,7 +16,9 @@ class Sfx {
       if (this.ctx.state === 'suspended') void this.ctx.resume();
       return;
     }
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     try {
       this.ctx = new AC();
@@ -40,7 +42,14 @@ class Sfx {
     if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume();
   }
 
-  private tone(freq: number, start: number, dur: number, type: OscillatorType, gain: number, slideTo?: number): void {
+  private tone(
+    freq: number,
+    start: number,
+    dur: number,
+    type: OscillatorType,
+    gain: number,
+    slideTo?: number,
+  ): void {
     const ctx = this.ctx!;
     const o = ctx.createOscillator();
     const g = ctx.createGain();
@@ -102,9 +111,12 @@ class Sfx {
       case 'win': {
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((f, i) => this.tone(f, t + i * 0.12, 0.3, 'triangle', 0.12));
-        [523.25, 659.25, 783.99, 1046.5].forEach((f) => this.tone(f, t + 0.55, 0.9, 'triangle', 0.07));
+        [523.25, 659.25, 783.99, 1046.5].forEach((f) =>
+          this.tone(f, t + 0.55, 0.9, 'triangle', 0.07),
+        );
         this.tone(1318.5, t + 0.55, 0.9, 'sine', 0.05);
-        for (let i = 0; i < 10; i++) this.tick(t + 0.55 + i * 0.05, 0.05, 4000 + Math.random() * 2000, 0.08, 3);
+        for (let i = 0; i < 10; i++)
+          this.tick(t + 0.55 + i * 0.05, 0.05, 4000 + Math.random() * 2000, 0.08, 3);
         break;
       }
     }

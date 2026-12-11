@@ -117,8 +117,12 @@ export class PlayScene {
   private dist = 20;
   private minDist = 2;
   private maxDist = 200;
-  private camTween: { from: [number, number, number]; to: [number, number, number]; start: number; duration: number } | null =
-    null;
+  private camTween: {
+    from: [number, number, number];
+    to: [number, number, number];
+    start: number;
+    duration: number;
+  } | null = null;
   private contentBounds: Rect = { minX: -10, minY: -10, maxX: 10, maxY: 10 };
 
   private frameRequested = false;
@@ -236,7 +240,10 @@ export class PlayScene {
     const pad = this.cell * 0.12;
     const bt = boardTexture(cut.width / cut.height);
     const boardMat = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.95 });
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(cut.width + pad * 2, cut.height + pad * 2), boardMat);
+    const board = new THREE.Mesh(
+      new THREE.PlaneGeometry(cut.width + pad * 2, cut.height + pad * 2),
+      boardMat,
+    );
     board.rotation.x = -Math.PI / 2;
     board.position.set(0, 0, 0);
     board.receiveShadow = true;
@@ -297,15 +304,25 @@ export class PlayScene {
       verts += g.getAttribute('position').count;
       idx += g.getIndex()!.count;
     }
-    const mat = new THREE.MeshStandardMaterial({ map: this.texture, roughness: 0.48, metalness: 0 });
+    const mat = new THREE.MeshStandardMaterial({
+      map: this.texture,
+      roughness: 0.48,
+      metalness: 0,
+    });
     const cardboard = { value: new THREE.Color(CARDBOARD) };
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uCardboard = cardboard;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aTop;\nvarying float vTop;')
+        .replace(
+          '#include <common>',
+          '#include <common>\nattribute float aTop;\nvarying float vTop;',
+        )
         .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTop = aTop;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vTop;\nuniform vec3 uCardboard;')
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying float vTop;\nuniform vec3 uCardboard;',
+        )
         .replace(
           '#include <map_fragment>',
           `#ifdef USE_MAP
@@ -368,10 +385,21 @@ export class PlayScene {
         continue;
       }
       const raw = m.groupBounds(id);
-      const b = { minX: raw.minX + shrink, minY: raw.minY + shrink, maxX: raw.maxX - shrink, maxY: raw.maxY - shrink };
+      const b = {
+        minX: raw.minX + shrink,
+        minY: raw.minY + shrink,
+        maxX: raw.maxX - shrink,
+        maxY: raw.maxY - shrink,
+      };
       let lvl = 0;
       for (const o of placedB) {
-        if (o.lvl + 1 > lvl && b.minX < o.b.maxX && b.maxX > o.b.minX && b.minY < o.b.maxY && b.maxY > o.b.minY) {
+        if (
+          o.lvl + 1 > lvl &&
+          b.minX < o.b.maxX &&
+          b.maxX > o.b.minX &&
+          b.minY < o.b.maxY &&
+          b.maxY > o.b.minY
+        ) {
           lvl = o.lvl + 1;
         }
       }
@@ -623,7 +651,14 @@ export class PlayScene {
 
   /** Pick a group up off the table. Returns a handle for updates. */
   lift(pieces: number[], anchor: Vec2): Lift {
-    const l: Lift = { pieces: [...pieces], anchor: { ...anchor }, amount: this.reducedMotion ? 1 : 0, target: 1, tiltX: 0, tiltZ: 0 };
+    const l: Lift = {
+      pieces: [...pieces],
+      anchor: { ...anchor },
+      amount: this.reducedMotion ? 1 : 0,
+      target: 1,
+      tiltX: 0,
+      tiltZ: 0,
+    };
     this.lifts.push(l);
     this.shadowDirty = true;
     this.requestRender();
@@ -728,7 +763,10 @@ export class PlayScene {
   /** World point (x, z as Vec2 x/y) on a horizontal plane under a client-space point. */
   screenToWorld(clientX: number, clientY: number, planeY = this.thickness): Vec2 | null {
     const r = this.canvas.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    const ndc = new THREE.Vector2(
+      ((clientX - r.left) / r.width) * 2 - 1,
+      -((clientY - r.top) / r.height) * 2 + 1,
+    );
     this.raycaster.setFromCamera(ndc, this.camera);
     this.plane.constant = -planeY;
     const hit = this.raycaster.ray.intersectPlane(this.plane, this.tmpV);
@@ -836,7 +874,11 @@ export class PlayScene {
   }
 
   /** Frame the board and all pieces. `insets` are screen pixels covered by UI. */
-  fit(animated = true, insets = { top: 0, bottom: 0, left: 0, right: 0 }, focusBoard = false): void {
+  fit(
+    animated = true,
+    insets = { top: 0, bottom: 0, left: 0, right: 0 },
+    focusBoard = false,
+  ): void {
     const b = focusBoard
       ? {
           minX: this.model.board.x,
@@ -932,7 +974,8 @@ export class PlayScene {
       });
       restingMoved = true;
       if (t >= 1) {
-        for (const p of m.pieces) if (p >= 0 && this.pieceMotion[p] === id) this.pieceMotion[p] = -1;
+        for (const p of m.pieces)
+          if (p >= 0 && this.pieceMotion[p] === id) this.pieceMotion[p] = -1;
         this.motions.delete(id);
         m.done?.();
       } else active = true;

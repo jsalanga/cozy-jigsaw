@@ -27,7 +27,11 @@ export const pieceThickness = (o: PieceGeometryOptions): number => o.depth + o.b
  *
  * The result is centred on the piece's cell centre, top face up (+Y), bottom at y = 0.
  */
-export function buildPieceGeometry(piece: PieceShape, cut: Cut, o: PieceGeometryOptions): THREE.BufferGeometry {
+export function buildPieceGeometry(
+  piece: PieceShape,
+  cut: Cut,
+  o: PieceGeometryOptions,
+): THREE.BufferGeometry {
   const p = piece.path;
   const shape = new THREE.Shape();
   shape.moveTo(p[0]!, p[1]!);
