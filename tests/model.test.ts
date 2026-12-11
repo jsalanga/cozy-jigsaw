@@ -46,6 +46,31 @@ describe('PuzzleModel snapping', () => {
     expect(c1.y - c0.y).toBeCloseTo(0, 9);
   });
 
+  it('previews where a drop would land without changing anything', () => {
+    const m = make();
+    explode(m);
+    const before = JSON.stringify(m.getGroups());
+    // Free spot: stays where it is.
+    const free = m.groupOf(1);
+    expect(m.previewDrop(free.id)).toEqual({ x: free.x, y: free.y, rot: 0, snap: null });
+    // Near a neighbour: jumps to the neighbour's transform.
+    alignTo(m, 1, 0, m.tolerance * 0.5, 0);
+    const near = m.previewDrop(m.groupOf(1).id);
+    expect(near.snap).toBe('piece');
+    expect(near.x).toBeCloseTo(m.groupOf(0).x, 9);
+    // Near its spot on the board: lands on the board.
+    m.moveGroup(m.groupOf(2).id, m.board.x + m.tolerance * 0.4, m.board.y);
+    expect(m.previewDrop(m.groupOf(2).id)).toMatchObject({
+      x: m.board.x,
+      y: m.board.y,
+      snap: 'board',
+    });
+    // Nothing moved or merged.
+    m.moveGroup(m.groupOf(1).id, JSON.parse(before)[1].x, JSON.parse(before)[1].y);
+    m.moveGroup(m.groupOf(2).id, JSON.parse(before)[2].x, JSON.parse(before)[2].y);
+    expect(JSON.stringify(m.getGroups())).toBe(before);
+  });
+
   it('does not snap outside tolerance or to non-neighbours', () => {
     const m = make();
     explode(m);

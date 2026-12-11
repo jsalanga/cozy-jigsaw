@@ -268,6 +268,26 @@ export class PuzzleModel {
   }
 
   /**
+   * Where a group would come to rest if it were dropped right now, without changing anything:
+   * its own pose, or the pose it would jump to when it snaps onto the board or a neighbour.
+   */
+  previewDrop(id: number): { x: number; y: number; rot: number; snap: 'board' | 'piece' | null } {
+    const g = this.groups.get(id);
+    if (!g) return { x: 0, y: 0, rot: 0, snap: null };
+    const tol = this.tolerance;
+    if (!g.placed && g.rot === 0 && Math.hypot(g.x - this.board.x, g.y - this.board.y) <= tol)
+      return { x: this.board.x, y: this.board.y, rot: 0, snap: 'board' };
+    for (const pid of g.pieces) {
+      for (const n of this.neighbors(pid)) {
+        const other = this.groups.get(this.pieceGroup[n]!)!;
+        if (other !== g && this.near(g, other, tol))
+          return { x: other.x, y: other.y, rot: other.rot, snap: other.placed ? 'board' : 'piece' };
+      }
+    }
+    return { x: g.x, y: g.y, rot: g.rot, snap: null };
+  }
+
+  /**
    * Called when a group is released (or rotated). Snaps it onto the board and/or onto any
    * adjacent group whose transform matches within tolerance, merging repeatedly.
    */

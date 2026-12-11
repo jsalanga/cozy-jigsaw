@@ -688,6 +688,102 @@ export class PlayScene {
     return this.cell * 0.45;
   }
 
+  // ---------------------------------------------------------------- drop outline
+
+  private dropMark: THREE.Group | null = null;
+  private dropFillMat: THREE.MeshBasicMaterial | null = null;
+  private dropLineMat: THREE.MeshBasicMaterial | null = null;
+
+  /**
+   * Build the outline shown on the table under a held group: a soft fill plus a ribbon along
+   * every piece edge, in puzzle space so it can be placed with the group's own transform.
+   */
+  beginDropMark(pieces: number[]): void {
+    this.endDropMark();
+    if (!this.dropFillMat) {
+      const common = {
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      } as const;
+      this.dropFillMat = new THREE.MeshBasicMaterial({ ...common, color: 0xffffff, opacity: 0.2 });
+      this.dropLineMat = new THREE.MeshBasicMaterial({ ...common, color: 0xffffff, opacity: 0.9 });
+      this.disposables.push(this.dropFillMat, this.dropLineMat);
+    }
+    const shapes: THREE.Shape[] = [];
+    const ribbon: number[] = [];
+    const half = this.cell * 0.018;
+    for (const id of pieces) {
+      const p = this.model.pieces[id]!;
+      const poly = p.poly;
+      const n = poly.length / 2;
+      const pts: THREE.Vector2[] = [];
+      for (let k = 0; k < n; k++)
+        pts.push(new THREE.Vector2(p.cx + poly[k * 2]!, p.cy + poly[k * 2 + 1]!));
+      shapes.push(new THREE.Shape(pts));
+      for (let k = 0; k < n; k++) {
+        const a = pts[k]!,
+          b = pts[(k + 1) % n]!;
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        if (len < 1e-9) continue;
+        // Extend each segment a little so neighbouring quads overlap at the corners.
+        const ux = (b.x - a.x) / len,
+          uy = (b.y - a.y) / len;
+        const ax = a.x - ux * half,
+          ay = a.y - uy * half,
+          bx = b.x + ux * half,
+          by = b.y + uy * half;
+        const nx = -uy * half,
+          ny = ux * half;
+        ribbon.push(ax + nx, 0, ay + ny, ax - nx, 0, ay - ny, bx + nx, 0, by + ny);
+        ribbon.push(bx + nx, 0, by + ny, ax - nx, 0, ay - ny, bx - nx, 0, by - ny);
+      }
+    }
+    const fillGeo = new THREE.ShapeGeometry(shapes, 1);
+    fillGeo.rotateX(Math.PI / 2); // (x, y) in puzzle space -> (x, 0, y) on the table
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(ribbon, 3));
+    const fill = new THREE.Mesh(fillGeo, this.dropFillMat);
+    const line = new THREE.Mesh(lineGeo, this.dropLineMat!);
+    fill.renderOrder = 20;
+    line.renderOrder = 21;
+    fill.frustumCulled = line.frustumCulled = false;
+    const g = new THREE.Group();
+    g.add(fill, line);
+    g.visible = false;
+    this.dropMark = g;
+    this.scene.add(g);
+  }
+
+  /** Place the outline at a group pose; `snap` turns it golden, `null` pose hides it. */
+  setDropMark(pose: { x: number; y: number; rot: number } | null, snap = false): void {
+    const g = this.dropMark;
+    if (!g) return;
+    const visible = pose !== null;
+    if (pose) {
+      g.position.set(pose.x, this.thickness * 1.02, pose.y);
+      g.rotation.y = yawFor(pose.rot);
+      const color = snap ? 0xffd34d : 0xffffff;
+      this.dropFillMat!.color.setHex(color);
+      this.dropFillMat!.opacity = snap ? 0.34 : 0.2;
+      this.dropLineMat!.color.setHex(color);
+    }
+    if (visible || g.visible) {
+      g.visible = visible;
+      this.requestRender();
+    }
+  }
+
+  endDropMark(): void {
+    const g = this.dropMark;
+    if (!g) return;
+    this.dropMark = null;
+    this.scene.remove(g);
+    for (const c of g.children) (c as THREE.Mesh).geometry.dispose();
+    this.requestRender();
+  }
+
   // ---------------------------------------------------------------- helpers
 
   setGhost(on: boolean): void {

@@ -355,6 +355,7 @@ export class Game {
       piece,
     };
     this.scene.followGroup(g.id, 0);
+    this.scene.beginDropMark(g.pieces);
     sfx.play('pick');
   }
 
@@ -397,6 +398,22 @@ export class Game {
     m.lastT = now;
     this.scene.followGroup(m.group, 0);
     this.scene.updateLift(m.lift, w, vx * 4, vz * 4);
+    this.updateDropMark(m.group, m.moved);
+  }
+
+  /** Show where the held group would land: over the board, or wherever it would snap. */
+  private updateDropMark(group: number, moved: boolean): void {
+    if (!moved) return this.scene.setDropMark(null);
+    const at = this.model.previewDrop(group);
+    const b = this.model.groupBounds(group);
+    const bx = this.model.board.x,
+      by = this.model.board.y;
+    const overBoard =
+      b.maxX > bx &&
+      b.minX < bx + this.model.cut.width &&
+      b.maxY > by &&
+      b.minY < by + this.model.cut.height;
+    this.scene.setDropMark(at.snap || overBoard ? at : null, at.snap !== null);
   }
 
   /** While dragging near the screen edge, gently pan the table. */
@@ -553,6 +570,7 @@ export class Game {
     const m = this.mode;
     if (m.kind !== 'drag') return;
     this.mode = { kind: 'none' };
+    this.scene.endDropMark();
     this.scene.release(m.lift);
     if (!this.model.group(m.group)) return;
     const res = drop ? this.model.drop(m.group) : null;
