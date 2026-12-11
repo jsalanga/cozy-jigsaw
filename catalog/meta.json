@@ -1,0 +1,47 @@
+{
+  "categories": {
+    "animals": {
+      "order": 1
+    },
+    "landscapes": {
+      "order": 2
+    },
+    "patterns": {
+      "order": 3
+    }
+  },
+  "images": {
+    "animals/fox-in-the-meadow.jpg": {
+      "order": 1,
+      "credit": "Original illustration"
+    },
+    "animals/night-owl.jpg": {
+      "order": 2,
+      "credit": "Original illustration"
+    },
+    "animals/happy-whale.jpg": {
+      "order": 3,
+      "credit": "Original illustration"
+    },
+    "landscapes/sunset-mountains.jpg": {
+      "order": 1,
+      "credit": "Original illustration"
+    },
+    "landscapes/balloon-festival.jpg": {
+      "order": 2,
+      "credit": "Original illustration"
+    },
+    "landscapes/seaside-village.jpg": {
+      "order": 3,
+      "credit": "Original illustration"
+    },
+    "patterns/rainbow-tiles.jpg": {
+      "order": 1,
+      "credit": "Original pattern"
+    },
+    "patterns/color-bubbles.jpg": {
+      "order": 2,
+      "credit": "Original pattern"
+    }
+  }
+}

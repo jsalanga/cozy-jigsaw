@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6f61"/></linearGradient>
+    <linearGradient id="pc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset="1" stop-color="#2a7fd4"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14.08" fill="url(#bg)"/>
+  <g transform="translate(3.4432 4.620800000000001) scale(0.5888)">
+    <path d="M22 30 H40 C44 30 45 27 43 24 C40 20 42 12 50 12 C58 12 60 20 57 24 C55 27 56 30 60 30 H78 V48 C78 52 81 53 84 51 C88 48 96 50 96 58 C96 66 88 68 84 65 C81 63 78 64 78 68 V86 H22 V68 C22 64 25 63 28 65 C32 68 40 66 40 58 C40 50 32 48 28 51 C25 53 22 52 22 48 Z" fill="#000" opacity="0.18" transform="translate(-9 1)"/>
+  </g>
+  <g transform="translate(2.56 2.56) scale(0.5888)">
+    <path transform="translate(-9 1)" d="M22 30 H40 C44 30 45 27 43 24 C40 20 42 12 50 12 C58 12 60 20 57 24 C55 27 56 30 60 30 H78 V48 C78 52 81 53 84 51 C88 48 96 50 96 58 C96 66 88 68 84 65 C81 63 78 64 78 68 V86 H22 V68 C22 64 25 63 28 65 C32 68 40 66 40 58 C40 50 32 48 28 51 C25 53 22 52 22 48 Z" fill="url(#pc)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+</svg>

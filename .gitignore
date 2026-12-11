@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/catalog/
+.catalog-cache/
+*.log
+.DS_Store
+coverage/
+test-results/
+.catalog-cache/
