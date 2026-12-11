@@ -1,5 +1,6 @@
 import type { Crop } from '../images';
 import { h } from './dom';
+import { sharpnessHint } from './pictureTips';
 import { modal } from './widgets';
 
 type Ratio = 'free' | '1:1' | '4:3' | '3:4';
@@ -34,7 +35,7 @@ export function cropDialog(src: CanvasImageSource, w: number, h0: number): Promi
 
     const fitCanvas = () => {
       const maxW = Math.min(window.innerWidth - 48, 720);
-      const maxH = Math.min(window.innerHeight - 260, 720);
+      const maxH = Math.min(window.innerHeight - 330, 720);
       const s = Math.min(maxW / w, maxH / h0, 1);
       canvas.width = Math.round(w * s);
       canvas.height = Math.round(h0 * s);
@@ -44,7 +45,17 @@ export function cropDialog(src: CanvasImageSource, w: number, h0: number): Promi
       place();
     };
     const scale = () => canvas.width / w;
+    const hint = h('p', { class: 'crop-hint', role: 'status', 'aria-live': 'polite' });
+    let lastHint = '';
+    const updateHint = () => {
+      const q = sharpnessHint(crop.w, crop.h);
+      if (q.text === lastHint) return;
+      lastHint = q.text;
+      hint.className = `crop-hint crop-hint-${q.level}`;
+      hint.textContent = q.text;
+    };
     const place = () => {
+      updateHint();
       const s = scale();
       Object.assign(box.style, {
         left: `${crop.x * s}px`,
@@ -155,7 +166,9 @@ export function cropDialog(src: CanvasImageSource, w: number, h0: number): Promi
         'div',
         { class: 'crop' },
         h('h2', null, 'Crop your picture'),
+        h('p', { class: 'crop-tip' }, 'Keep the most colourful part. Drag the corners to crop.'),
         stage,
+        hint,
         seg,
         h(
           'div',

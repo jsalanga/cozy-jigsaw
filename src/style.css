@@ -325,11 +325,24 @@ h3 {
   padding-right: 48px;
 }
 
+.mine-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 12px;
+}
+.tips-link {
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 700;
+}
 .privacy {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin: 12px 2px 0;
+  margin: 0 2px;
   color: var(--teal);
   font-weight: 600;
   font-size: 0.95rem;
@@ -1324,4 +1337,85 @@ h3 {
 .diff-thumb img {
   position: absolute;
   inset: 0;
+}
+
+/* ---------- picture tips ---------- */
+
+.tips h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.4rem;
+}
+.tips h2 .icon {
+  color: var(--accent);
+}
+.tips-list {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+.tip-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tip-do .tip-icon {
+  background: #dff3ee;
+  color: var(--teal);
+}
+.tip-dont .tip-icon {
+  background: #fbe3df;
+  color: var(--danger);
+}
+.tip-text {
+  display: grid;
+  gap: 2px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.tip-text strong {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.crop-tip {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+}
+.crop-hint {
+  justify-self: center;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.crop-hint-good {
+  background: #dff3ee;
+  color: var(--teal);
+}
+.crop-hint-ok {
+  background: #fff3d1;
+  color: #7a5200;
+}
+.crop-hint-small {
+  background: #fbe3df;
+  color: var(--danger);
 }

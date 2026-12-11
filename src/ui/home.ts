@@ -1,3 +1,4 @@
+import { showPictureTips } from './pictureTips';
 import type { App, PictureInfo } from '../app';
 import { h, svg } from './dom';
 import { icons } from './icons';
@@ -184,10 +185,24 @@ export function renderHome(app: App): HTMLElement {
         mine.map((p) => pictureTile(app, p, { deletable: true })),
       ),
       h(
-        'p',
-        { class: 'privacy' },
-        svg(icons.check, 'icon icon-sm'),
-        'Your pictures stay on this device. They are never uploaded.',
+        'div',
+        { class: 'mine-notes' },
+        h(
+          'p',
+          { class: 'privacy' },
+          svg(icons.check, 'icon icon-sm'),
+          'Your pictures stay on this device. They are never uploaded.',
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn-quiet btn-small tips-link',
+            on: { click: () => showPictureTips(() => fileInput.click()) },
+          },
+          svg(icons.image, 'icon icon-sm'),
+          'Picture tips',
+        ),
       ),
       fileInput,
     ),
