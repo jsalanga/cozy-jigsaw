@@ -399,6 +399,468 @@ function bubbles() {
   return { w, h, svg: svg(w, h, b) };
 }
 
+// ---------- Puppies & Dollhouses ----------
+// Original characters: round, friendly puppies and a bunny family.
+
+const PUPS = {
+  golden: { body: '#eab56b', shade: '#d49a4e', light: '#fff1da', ear: '#b9752f' },
+  spotty: { body: '#fbf9f4', shade: '#e6e0d6', light: '#ffffff', ear: '#3a2c24', spot: '#3a2c24' },
+  cocoa: { body: '#8d5b3c', shade: '#764a30', light: '#e4bf96', ear: '#5b3822' },
+  patch: { body: '#fff6ea', shade: '#ebdfcd', light: '#ffffff', ear: '#c27b3c', patch: '#c27b3c' },
+};
+
+/** A sitting puppy, about 260 units tall at s = 1, anchored at its middle. */
+function puppy({
+  x,
+  y,
+  s = 1,
+  p,
+  tilt = 0,
+  tongue = true,
+  collar = '#e5484d',
+  hat = null,
+  tail = true,
+}) {
+  const mirror = (shape) => `${shape}<g transform="scale(-1 1)">${shape}</g>`;
+  let g = `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">`;
+  g += `<ellipse cx="0" cy="152" rx="100" ry="16" fill="#000" opacity="0.13"/>`;
+  if (tail)
+    g += `<path d="M58 118 Q128 98 112 34" stroke="${p.body}" stroke-width="22" fill="none" stroke-linecap="round"/>`;
+  g += `<path d="M-74 142 Q-88 40 -40 8 Q0 -6 40 8 Q88 40 74 142Z" fill="${p.body}"/>`;
+  g += `<ellipse cx="0" cy="96" rx="38" ry="48" fill="${p.light}"/>`;
+  if (p.spot)
+    g += `<g fill="${p.spot}"><ellipse cx="-50" cy="74" rx="13" ry="16"/><ellipse cx="52" cy="58" rx="10" ry="12"/><ellipse cx="40" cy="116" rx="8" ry="9"/></g>`;
+  g += mirror(`<ellipse cx="-60" cy="126" rx="32" ry="26" fill="${p.shade}"/>`);
+  g += mirror(`<ellipse cx="-28" cy="143" rx="25" ry="15" fill="${p.light}"/>`);
+  g += mirror(
+    `<path d="M-36 138 v10 M-28 137 v11 M-20 138 v10" stroke="${p.shade}" stroke-width="3" stroke-linecap="round"/>`,
+  );
+  g += `<path d="M-46 16 Q0 42 46 16" stroke="${collar}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+  g += `<circle cx="0" cy="40" r="10" fill="#ffd23f" stroke="#d4a017" stroke-width="2.5"/>`;
+  // head
+  g += `<g transform="rotate(${tilt} 0 -40)">`;
+  g += `<path d="M-64 -40 Q-64 -114 0 -114 Q64 -114 64 -40 Q64 12 0 14 Q-64 12 -64 -40Z" fill="${p.body}"/>`;
+  if (p.patch) g += `<ellipse cx="26" cy="-54" rx="22" ry="24" fill="${p.patch}"/>`;
+  if (p.spot)
+    g += `<g fill="${p.spot}"><circle cx="-30" cy="-92" r="8"/><circle cx="36" cy="-86" r="6"/><circle cx="-44" cy="-64" r="4"/></g>`;
+  g += `<ellipse cx="0" cy="-12" rx="35" ry="26" fill="${p.light}"/>`;
+  if (tongue) g += `<path d="M-8 0 Q0 24 8 0Z" fill="#ff7b9c"/>`;
+  g += `<path d="M0 -14 v9 M-15 -1 Q-7 8 0 -5 Q7 8 15 -1" stroke="#2b1d16" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g += `<path d="M-14 -28 Q0 -37 14 -28 Q14 -15 0 -13 Q-14 -15 -14 -28Z" fill="#2b1d16"/>`;
+  g += `<ellipse cx="-5" cy="-28" rx="4" ry="2.5" fill="#fff" opacity="0.7"/>`;
+  g += mirror(
+    `<circle cx="-25" cy="-52" r="10.5" fill="#2b1d16"/><circle cx="-21.5" cy="-56" r="3.8" fill="#fff"/><ellipse cx="-42" cy="-22" rx="9" ry="6" fill="#ff8fa3" opacity="0.5"/>`,
+  );
+  g += `<path d="M-50 -98 Q-98 -92 -90 -30 Q-86 6 -63 0 Q-53 -42 -40 -90Z" fill="${p.ear}"/>`;
+  g += `<path d="M50 -98 Q98 -92 90 -30 Q86 6 63 0 Q53 -42 40 -90Z" fill="${p.ear}"/>`;
+  if (hat) {
+    g += `<g transform="translate(14 -106) rotate(14)"><path d="M-30 4 L0 -78 L30 4Z" fill="${hat}"/>`;
+    g += `<g fill="#fff" opacity="0.75"><circle cx="-8" cy="-14" r="5"/><circle cx="10" cy="-30" r="4.5"/><circle cx="-2" cy="-50" r="4"/></g>`;
+    g += `<circle cx="0" cy="-80" r="11" fill="#fff"/><path d="M-32 4 Q0 14 32 4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+  }
+  g += `</g></g>`;
+  return g;
+}
+
+/** A standing bunny, about 250 units tall at s = 1, feet at y. */
+function bunny({ x, y, s = 1, fur = '#f4efe9', shade = '#ded5ca', outfit = null, flip = false }) {
+  let g = `<g transform="translate(${f(x)} ${f(y)}) scale(${flip ? -s : s} ${s})">`;
+  g += `<ellipse cx="0" cy="0" rx="46" ry="9" fill="#000" opacity="0.12"/>`;
+  g += `<circle cx="40" cy="-52" r="15" fill="#fff"/>`;
+  g += `<ellipse cx="-20" cy="-6" rx="20" ry="10" fill="${shade}"/><ellipse cx="20" cy="-6" rx="20" ry="10" fill="${shade}"/>`;
+  g += `<path d="M-38 -8 Q-46 -90 0 -96 Q46 -90 38 -8Z" fill="${fur}"/>`;
+  if (outfit)
+    g += `<path d="M-40 -12 Q-44 -70 -24 -84 L24 -84 Q44 -70 40 -12Z" fill="${outfit}"/><g fill="#fff" opacity="0.55"><circle cx="-14" cy="-40" r="4"/><circle cx="12" cy="-56" r="4"/><circle cx="14" cy="-26" r="4"/></g>`;
+  g += `<ellipse cx="-34" cy="-62" rx="10" ry="20" fill="${fur}" transform="rotate(25 -34 -62)"/>`;
+  g += `<ellipse cx="34" cy="-62" rx="10" ry="20" fill="${fur}" transform="rotate(-25 34 -62)"/>`;
+  g += `<ellipse cx="-16" cy="-200" rx="14" ry="48" fill="${fur}" transform="rotate(-10 -16 -170)"/>`;
+  g += `<ellipse cx="18" cy="-196" rx="14" ry="48" fill="${fur}" transform="rotate(14 18 -160)"/>`;
+  g += `<ellipse cx="-16" cy="-196" rx="6" ry="34" fill="#ffc2cf" transform="rotate(-10 -16 -170)"/>`;
+  g += `<ellipse cx="18" cy="-192" rx="6" ry="34" fill="#ffc2cf" transform="rotate(14 18 -160)"/>`;
+  g += `<circle cx="0" cy="-128" r="44" fill="${fur}"/>`;
+  g += `<circle cx="-16" cy="-134" r="6.5" fill="#2b1d16"/><circle cx="16" cy="-134" r="6.5" fill="#2b1d16"/>`;
+  g += `<circle cx="-14" cy="-137" r="2.3" fill="#fff"/><circle cx="18" cy="-137" r="2.3" fill="#fff"/>`;
+  g += `<path d="M-6 -118 L6 -118 L0 -111Z" fill="#ff8fa3"/>`;
+  g += `<path d="M0 -111 v6 M-8 -102 Q-4 -98 0 -104 Q4 -98 8 -102" stroke="#2b1d16" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  g += `<g stroke="#b8aa9a" stroke-width="2" stroke-linecap="round"><path d="M-14 -114 l-26 -4 M-14 -109 l-26 4 M14 -114 l26 -4 M14 -109 l26 4"/></g>`;
+  g += `<ellipse cx="-28" cy="-114" rx="8" ry="5" fill="#ff8fa3" opacity="0.5"/><ellipse cx="28" cy="-114" rx="8" ry="5" fill="#ff8fa3" opacity="0.5"/>`;
+  g += `</g>`;
+  return g;
+}
+
+function cloud(cx, cy, k = 1, op = 0.9) {
+  return `<g fill="#fff" opacity="${op}" transform="translate(${f(cx)} ${f(cy)}) scale(${k})"><ellipse rx="95" ry="38"/><ellipse cx="60" cy="-24" rx="62" ry="42"/><ellipse cx="-55" cy="-12" rx="52" ry="32"/></g>`;
+}
+
+function flower(x, y, c, k = 1) {
+  return `<g transform="translate(${f(x)} ${f(y)}) scale(${k})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="7" ry="13" cy="-11" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#ffb000"/></g>`;
+}
+
+function backyardPuppies() {
+  const w = 1600,
+    h = 1200,
+    r = rng(301);
+  const defs = `<linearGradient id="by-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc7f5"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient>`;
+  let b = `<rect width="${w}" height="${h}" fill="url(#by-sky)"/>`;
+  b += `<circle cx="1360" cy="190" r="95" fill="#ffd95e"/><circle cx="1360" cy="190" r="140" fill="#ffd95e" opacity="0.25"/>`;
+  b += cloud(260, 150, 1.1) + cloud(760, 110, 0.8) + cloud(1060, 220, 0.9, 0.8);
+  // hedge and fence
+  b += `<path d="M0 560 Q80 500 160 560 Q240 500 320 560 Q400 505 480 560 Q560 500 640 560 Q720 505 800 560 Q880 500 960 560 Q1040 505 1120 560 Q1200 500 1280 560 Q1360 505 1440 560 Q1520 500 1600 560 V700 H0Z" fill="#4e9c4b"/>`;
+  for (let x = -10; x < w; x += 64)
+    b += `<path d="M${x} 720 V600 L${x + 22} 575 L${x + 44} 600 V720Z" fill="#fffaf0" stroke="#e2d6c2" stroke-width="3"/>`;
+  b += `<rect x="0" y="618" width="${w}" height="16" fill="#f3e9d8"/><rect x="0" y="680" width="${w}" height="16" fill="#f3e9d8"/>`;
+  // lawn
+  b += `<path d="M0 700 Q400 660 800 700 T1600 690 V1200 H0Z" fill="#8fd16f"/>`;
+  b += `<path d="M0 880 Q500 820 1000 880 T1600 860 V1200 H0Z" fill="#76c25b"/>`;
+  // tree
+  b += `<path d="M150 760 Q170 560 140 420 L210 420 Q190 560 230 760Z" fill="#8a5a36"/>`;
+  b += `<g fill="#3f9a47"><circle cx="120" cy="360" r="120"/><circle cx="250" cy="330" r="130"/><circle cx="190" cy="220" r="120"/><circle cx="60" cy="250" r="90"/></g>`;
+  b += `<g fill="#56b25a"><circle cx="210" cy="250" r="70"/><circle cx="110" cy="320" r="60"/></g>`;
+  for (let i = 0; i < 9; i++)
+    b += `<circle cx="${f(60 + r() * 260)}" cy="${f(220 + r() * 190)}" r="13" fill="#ff5d5d"/>`;
+  // dog house
+  b += `<g transform="translate(1180 480)"><rect x="20" y="110" width="320" height="250" fill="#f2b84b"/><path d="M0 125 L180 0 L360 125 Z" fill="#d9483b"/><path d="M0 125 L180 0 L360 125" fill="none" stroke="#b8372c" stroke-width="14" stroke-linejoin="round"/>`;
+  for (let k = 0; k < 6; k++)
+    b += `<path d="M20 ${150 + k * 40} H340" stroke="#e0a43c" stroke-width="4"/>`;
+  b += `<path d="M115 360 V250 Q180 170 245 250 V360Z" fill="#5a3a26"/><circle cx="180" cy="78" r="30" fill="#fff4d6"/><g fill="#d9483b"><ellipse cx="180" cy="88" rx="11" ry="9"/><circle cx="166" cy="72" r="5"/><circle cx="176" cy="65" r="5"/><circle cx="188" cy="66" r="5"/><circle cx="196" cy="74" r="5"/></g></g>`;
+  b += `<g transform="translate(1070 880)"><ellipse rx="62" ry="18" fill="#3c7dd9"/><path d="M-62 0 Q-58 34 0 36 Q58 34 62 0Z" fill="#2f66b8"/><ellipse rx="50" ry="10" fill="#c98a4a"/></g>`;
+  // flowers and grass tufts
+  for (let i = 0; i < 160; i++) {
+    const x = r() * w,
+      y = 740 + r() * 460;
+    if (Math.hypot(x - 760, y - 900) < 330) continue;
+    if (x > 1140 && y < 890) continue;
+    if (Math.hypot(x - 1330, y - 990) < 170 || Math.hypot(x - 1070, y - 880) < 90) continue;
+    if (r() < 0.55)
+      b += `<path d="M${f(x)} ${f(y)} q${f(r() * 10 - 5)} -24 ${f(r() * 14 - 7)} -36" stroke="#4f9e45" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    else
+      b += flower(
+        x,
+        y,
+        pick(r, ['#ff7aa2', '#ffd23f', '#ffffff', '#b28dff', '#ff9a3c']),
+        0.9 + r() * 0.5,
+      );
+  }
+  // ball and bone
+  b += `<g transform="translate(980 1060)"><ellipse cy="48" rx="56" ry="10" fill="#000" opacity="0.12"/><circle r="54" fill="#ff5a5f"/><path d="M-54 0 Q0 -30 54 0" stroke="#ffd23f" stroke-width="14" fill="none"/><path d="M-50 18 Q0 -10 50 18" stroke="#fff" stroke-width="8" fill="none"/></g>`;
+  b += `<g transform="translate(330 1060) rotate(-18)"><rect x="-60" y="-12" width="120" height="24" rx="12" fill="#fff8ec"/><g fill="#fff8ec"><circle cx="-62" cy="-14" r="17"/><circle cx="-62" cy="14" r="17"/><circle cx="62" cy="-14" r="17"/><circle cx="62" cy="14" r="17"/></g></g>`;
+  // butterflies
+  for (const [bx, by, c] of [
+    [560, 420, '#ff8fd1'],
+    [1010, 360, '#ffb347'],
+  ])
+    b += `<g transform="translate(${bx} ${by})"><ellipse cx="-14" cy="-6" rx="16" ry="12" fill="${c}"/><ellipse cx="14" cy="-6" rx="16" ry="12" fill="${c}"/><ellipse cx="-10" cy="10" rx="10" ry="8" fill="${c}"/><ellipse cx="10" cy="10" rx="10" ry="8" fill="${c}"/><rect x="-3" y="-14" width="6" height="30" rx="3" fill="#3b2a1e"/></g>`;
+  // puppies
+  b += puppy({ x: 560, y: 790, s: 1.25, p: PUPS.golden, tilt: -10, collar: '#3c8dde' });
+  b += puppy({ x: 830, y: 860, s: 1.35, p: PUPS.spotty, tilt: 8, collar: '#e5484d' });
+  b += puppy({
+    x: 1330,
+    y: 990,
+    s: 1.05,
+    p: PUPS.cocoa,
+    tilt: -6,
+    collar: '#ffb020',
+    tongue: false,
+  });
+  return { w, h, svg: svg(w, h, b, defs) };
+}
+
+function puppyParty() {
+  const w = 1800,
+    h = 1200,
+    r = rng(302);
+  let b = `<rect width="${w}" height="${h}" fill="#fde2ea"/>`;
+  for (let x = 0; x < w; x += 90)
+    b += `<rect x="${x}" y="0" width="45" height="900" fill="#fbd2df"/>`;
+  b += `<rect y="900" width="${w}" height="300" fill="#f0c590"/>`;
+  for (let x = -40; x < w; x += 160)
+    b += `<path d="M${x} 900 L${x + 60} 1200" stroke="#e2b27a" stroke-width="4"/>`;
+  b += `<rect y="890" width="${w}" height="22" fill="#fff3e6"/>`;
+  // bunting
+  const colors = ['#ff5a5f', '#ffb020', '#4cc38a', '#3c8dde', '#a970ff'];
+  b += `<path d="M0 70 Q450 190 900 80 Q1350 190 1800 70" stroke="#8a5a3c" stroke-width="5" fill="none"/>`;
+  const quad = (a, c, e, s) => (1 - s) * (1 - s) * a + 2 * (1 - s) * s * c + s * s * e;
+  for (let i = 0; i < 18; i++) {
+    const half = i < 9 ? 0 : 1,
+      s = ((i % 9) + 0.5) / 9;
+    const x = quad(half * 900, half * 900 + 450, half * 900 + 900, s);
+    const yy = quad(half ? 80 : 70, 190, half ? 70 : 80, s);
+    b += `<path d="M${f(x - 38)} ${f(yy - 2)} L${f(x + 38)} ${f(yy - 2)} L${f(x)} ${f(yy + 76)}Z" fill="${colors[i % 5]}"/>`;
+  }
+  // balloons
+  const balloon = (x, y, c) =>
+    `<path d="M${x} ${y + 92} q-18 80 10 150 q20 60 -6 140" stroke="#8a7a6a" stroke-width="3" fill="none"/><ellipse cx="${x}" cy="${y}" rx="72" ry="88" fill="${c}"/><path d="M${x - 10} ${y + 86} L${x + 10} ${y + 86} L${x} ${y + 100}Z" fill="${c}"/><ellipse cx="${x - 24}" cy="${y - 34}" rx="14" ry="24" fill="#fff" opacity="0.45" transform="rotate(-20 ${x - 24} ${y - 34})"/>`;
+  b += balloon(140, 330, '#ff5a5f') + balloon(270, 250, '#ffb020') + balloon(210, 470, '#3c8dde');
+  b +=
+    balloon(1560, 250, '#a970ff') + balloon(1680, 360, '#4cc38a') + balloon(1540, 470, '#ff7aa2');
+  // puppies behind the table
+  b += puppy({
+    x: 640,
+    y: 600,
+    s: 0.95,
+    p: PUPS.cocoa,
+    tilt: -8,
+    hat: '#3c8dde',
+    collar: '#ffb020',
+  });
+  b += puppy({
+    x: 1180,
+    y: 600,
+    s: 0.95,
+    p: PUPS.patch,
+    tilt: 9,
+    hat: '#4cc38a',
+    collar: '#a970ff',
+  });
+  // table
+  b += `<rect x="420" y="740" width="960" height="40" rx="10" fill="#fffaf2"/>`;
+  let cloth = `M420 760 H1380 V840`;
+  for (let x = 1380; x > 420; x -= 60) cloth += ` Q${x - 30} 885 ${x - 60} 840`;
+  b += `<path d="${cloth} Z" fill="#fffaf2"/>`;
+  b += `<path d="M420 840 ${Array.from({ length: 16 }, (_, k) => `Q${450 + k * 60} 885 ${480 + k * 60} 840`).join(' ')}" stroke="#ff9cb8" stroke-width="6" fill="none"/>`;
+  b += `<rect x="560" y="840" width="26" height="60" fill="#e2b27a"/><rect x="1214" y="840" width="26" height="60" fill="#e2b27a"/>`;
+  // cake
+  b += `<g transform="translate(900 740)"><ellipse cx="0" cy="0" rx="200" ry="18" fill="#e7d8c8"/>`;
+  b += `<rect x="-170" y="-120" width="340" height="120" rx="16" fill="#ff9cb8"/><path d="M-170 -100 ${Array.from({ length: 10 }, (_, k) => `Q${-153 + k * 34} -70 ${-136 + k * 34} -100`).join(' ')} V-120 H-170Z" fill="#fff6fa"/>`;
+  b += `<rect x="-125" y="-215" width="250" height="100" rx="14" fill="#ffe08a"/><path d="M-125 -195 ${Array.from({ length: 8 }, (_, k) => `Q${-110 + k * 31.25} -168 ${-93.75 + k * 31.25} -195`).join(' ')} V-215 H-125Z" fill="#fff6fa"/>`;
+  b += `<rect x="-85" y="-290" width="170" height="80" rx="12" fill="#b7e4ff"/><path d="M-85 -272 ${Array.from({ length: 6 }, (_, k) => `Q${-71 + k * 28.33} -250 ${-56.67 + k * 28.33} -272`).join(' ')} V-290 H-85Z" fill="#fff6fa"/>`;
+  for (let i = 0; i < 70; i++) {
+    const tier = i % 3,
+      hw = [150, 108, 70][tier],
+      top = [-95, -190, -265][tier],
+      hh = [80, 70, 55][tier];
+    const sx = -hw + r() * hw * 2,
+      sy = top + r() * (hh - 10);
+    b += `<rect x="${f(sx)}" y="${f(sy)}" width="12" height="4" rx="2" fill="${pick(r, colors)}" transform="rotate(${f(r() * 180)} ${f(sx + 6)} ${f(sy + 2)})"/>`;
+  }
+  for (const cx of [-48, -16, 16, 48]) {
+    b += `<rect x="${cx - 6}" y="-350" width="12" height="62" rx="4" fill="${colors[(cx + 48) / 32]}"/><path d="M${cx - 5} -350 l10 -12 M${cx - 5} -334 l10 -12 M${cx - 5} -318 l10 -12" stroke="#fff" stroke-width="3"/>`;
+    b += `<path d="M${cx} -390 Q${cx + 13} -368 ${cx} -356 Q${cx - 13} -368 ${cx} -390Z" fill="#ffb020"/><path d="M${cx} -378 Q${cx + 6} -366 ${cx} -360 Q${cx - 6} -366 ${cx} -378Z" fill="#fff3a6"/>`;
+  }
+  b += `</g>`;
+  // presents
+  const present = (x, y, wd, ht, c, rb) =>
+    `<rect x="${x}" y="${y}" width="${wd}" height="${ht}" rx="6" fill="${c}"/><rect x="${x + wd / 2 - 9}" y="${y}" width="18" height="${ht}" fill="${rb}"/><rect x="${x - 6}" y="${y - 10}" width="${wd + 12}" height="26" rx="6" fill="${c}"/><rect x="${x + wd / 2 - 9}" y="${y - 10}" width="18" height="26" fill="${rb}"/><path d="M${x + wd / 2} ${y - 10} q-40 -40 -50 -6 q4 20 50 6 q40 -40 50 -6 q-4 20 -50 6Z" fill="${rb}"/>`;
+  b +=
+    present(470, 650, 110, 90, '#3c8dde', '#ffd23f') +
+    present(1230, 670, 100, 70, '#a970ff', '#ff7aa2');
+  // front puppies
+  b += puppy({
+    x: 230,
+    y: 860,
+    s: 1.35,
+    p: PUPS.golden,
+    tilt: 10,
+    hat: '#ff5a5f',
+    collar: '#3c8dde',
+  });
+  b += puppy({
+    x: 1560,
+    y: 870,
+    s: 1.35,
+    p: PUPS.spotty,
+    tilt: -10,
+    hat: '#ffb020',
+    collar: '#e5484d',
+  });
+  // confetti
+  for (let i = 0; i < 140; i++) {
+    const x = r() * w,
+      y = r() * 1150;
+    if (x > 360 && x < 1440 && y > 300 && y < 900) continue;
+    if (Math.hypot(x - 230, y - 820) < 230 || Math.hypot(x - 1560, y - 830) < 230) continue;
+    b += `<rect x="${f(x)}" y="${f(y)}" width="${f(8 + r() * 10)}" height="${f(5 + r() * 5)}" rx="2" fill="${pick(r, colors)}" transform="rotate(${f(r() * 180)} ${f(x)} ${f(y)})"/>`;
+  }
+  return { w, h, svg: svg(w, h, b) };
+}
+
+function bunnyDollhouse() {
+  const w = 1200,
+    h = 1600,
+    r = rng(303);
+  let b = `<rect width="${w}" height="${h}" fill="#e9f3ef"/>`;
+  for (let y = 20; y < 1450; y += 60)
+    for (let x = (y / 60) % 2 ? 30 : 0; x < w; x += 60)
+      b += `<circle cx="${x}" cy="${y}" r="5" fill="#d3e7df"/>`;
+  b += `<rect y="1450" width="${w}" height="150" fill="#d9a873"/>`;
+  for (let x = 0; x < w; x += 150)
+    b += `<path d="M${x} 1450 V1600" stroke="#c48f5a" stroke-width="4"/>`;
+  // roof and chimney
+  b += `<rect x="820" y="210" width="80" height="170" fill="#b9594a"/><rect x="805" y="196" width="110" height="28" rx="6" fill="#9c4538"/>`;
+  b += `<path d="M70 540 L600 150 L1130 540Z" fill="#e8677f"/>`;
+  for (let row = 0; row < 6; row++) {
+    const y = 230 + row * 55,
+      half = ((y - 150) / 390) * 530;
+    for (let x = 600 - half + 20; x < 600 + half - 20; x += 50)
+      b += `<path d="M${f(x - 25)} ${y} Q${f(x)} ${y + 34} ${f(x + 25)} ${y}" fill="none" stroke="#d14f69" stroke-width="5"/>`;
+  }
+  b += `<path d="M70 540 L600 150 L1130 540" fill="none" stroke="#a83a54" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // attic window
+  b += `<circle cx="600" cy="400" r="78" fill="#fff4dc"/><circle cx="600" cy="400" r="62" fill="#1d2b5c"/>`;
+  b += `<path d="M600 362 l9 20 22 2 -17 14 5 22 -19 -12 -19 12 5 -22 -17 -14 22 -2Z" fill="#ffd95e"/><circle cx="572" cy="430" r="4" fill="#fff"/><circle cx="634" cy="372" r="3" fill="#fff"/>`;
+  b += `<path d="M538 400 H662 M600 338 V462" stroke="#fff4dc" stroke-width="8"/>`;
+  // house body
+  const L = 120,
+    R = 1080,
+    T = 540,
+    B = 1450,
+    mid = 600,
+    floors = [T, 843, 1146, B];
+  const rooms = [
+    ['#cfe6ff', 'stripes'],
+    ['#fff1b8', 'dots'],
+    ['#ffd9cc', 'dots'],
+    ['#d5f3ee', 'tiles'],
+    ['#e3f5d6', 'check'],
+    ['#efe0ff', 'stripes'],
+  ];
+  rooms.forEach(([c, pat], i) => {
+    const x0 = i % 2 ? mid : L,
+      x1 = i % 2 ? R : mid,
+      y0 = floors[Math.floor(i / 2)],
+      y1 = floors[Math.floor(i / 2) + 1];
+    b += `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${c}"/>`;
+    const tint = 'rgba(255,255,255,0.55)';
+    if (pat === 'stripes')
+      for (let x = x0 + 10; x < x1; x += 40)
+        b += `<rect x="${x}" y="${y0}" width="16" height="${y1 - y0}" fill="${tint}"/>`;
+    if (pat === 'dots')
+      for (let y = y0 + 25; y < y1 - 60; y += 45)
+        for (let x = x0 + 25; x < x1; x += 45)
+          b += `<circle cx="${x}" cy="${y}" r="6" fill="${tint}"/>`;
+    if (pat === 'tiles') {
+      for (let x = x0; x < x1; x += 40)
+        b += `<path d="M${x} ${y0} V${y1}" stroke="${tint}" stroke-width="3"/>`;
+      for (let y = y0; y < y1; y += 40)
+        b += `<path d="M${x0} ${y} H${x1}" stroke="${tint}" stroke-width="3"/>`;
+    }
+    if (pat === 'check')
+      for (let y = y0; y < y1 - 60; y += 40)
+        for (let x = x0 + (((y - y0) / 40) % 2) * 40; x < x1; x += 80)
+          b += `<rect x="${x}" y="${y}" width="40" height="40" fill="${tint}"/>`;
+    b += `<rect x="${x0}" y="${y1 - 26}" width="${x1 - x0}" height="26" fill="#e0b183"/>`;
+  });
+  // bedroom (top left)
+  b += `<rect x="190" y="600" width="130" height="110" rx="8" fill="#fff" stroke="#b5835a" stroke-width="8"/><path d="M190 655 H320 M255 600 V710" stroke="#b5835a" stroke-width="6"/>`;
+  b += `<path d="M175 590 Q215 660 180 730 H200 Q240 660 205 590Z M335 590 Q295 660 330 730 H310 Q270 660 305 590Z" fill="#ff9cb8"/>`;
+  b += `<rect x="370" y="660" width="26" height="160" rx="6" fill="#a66b43"/><rect x="540" y="700" width="22" height="120" rx="6" fill="#a66b43"/>`;
+  b += `<rect x="370" y="740" width="192" height="60" rx="10" fill="#fff"/>`;
+  for (let k = 0; k < 6; k++)
+    b += `<rect x="${396 + k * 24}" y="745" width="24" height="50" fill="${['#ffb020', '#4cc38a', '#3c8dde', '#ff7aa2', '#a970ff', '#ff5a5f'][k]}" opacity="0.85"/>`;
+  b += `<ellipse cx="420" cy="732" rx="34" ry="16" fill="#fff" stroke="#e5d9cc" stroke-width="3"/>`;
+  b += bunny({ x: 470, y: 760, s: 0.55, fur: '#f4efe9', outfit: '#a970ff' });
+  // playroom (top right)
+  const block = (x, y, c) =>
+    `<rect x="${x}" y="${y}" width="46" height="46" rx="6" fill="${c}"/><rect x="${x + 10}" y="${y + 10}" width="26" height="26" rx="4" fill="#fff" opacity="0.35"/>`;
+  b += block(660, 771, '#ff5a5f') + block(708, 771, '#3c8dde') + block(684, 725, '#ffb020');
+  b += `<circle cx="990" cy="780" r="34" fill="#4cc38a"/><path d="M956 780 Q990 760 1024 780" stroke="#fff" stroke-width="8" fill="none"/>`;
+  b += `<rect x="770" y="610" width="200" height="40" rx="8" fill="#a66b43"/><circle cx="800" cy="600" r="14" fill="#ff7aa2"/><rect x="840" y="580" width="26" height="30" rx="4" fill="#3c8dde"/><path d="M900 610 l18 -36 18 36Z" fill="#4cc38a"/>`;
+  b += bunny({ x: 820, y: 815, s: 0.5, fur: '#d8c3a5', shade: '#c4ad8c', outfit: '#4cc38a' });
+  // living room (middle left)
+  b += `<rect x="190" y="880" width="120" height="90" rx="6" fill="#fff" stroke="#c48f5a" stroke-width="8"/><path d="M196 960 L240 915 L270 940 L290 920 L304 960Z" fill="#6cc070"/><circle cx="280" cy="902" r="12" fill="#ffd23f"/>`;
+  b += `<ellipse cx="360" cy="1110" rx="200" ry="22" fill="#a970ff" opacity="0.5"/>`;
+  b += `<rect x="170" y="1000" width="260" height="90" rx="26" fill="#3c8dde"/><rect x="190" y="960" width="220" height="70" rx="22" fill="#5aa2ea"/><rect x="160" y="990" width="40" height="100" rx="18" fill="#2f78c4"/><rect x="400" y="990" width="40" height="100" rx="18" fill="#2f78c4"/>`;
+  b += `<path d="M500 900 h60 l-12 50 h-36Z" fill="#ffd23f"/><rect x="525" y="950" width="10" height="150" fill="#8a5a3c"/><ellipse cx="530" cy="1102" rx="34" ry="8" fill="#8a5a3c"/>`;
+  b += bunny({ x: 300, y: 1050, s: 0.55, fur: '#9b8a7a', shade: '#85766a', outfit: '#ff9cb8' });
+  b += `<g transform="rotate(-6 300 1022)"><rect x="272" y="1004" width="56" height="38" rx="4" fill="#ff5a5f"/><path d="M300 1004 V1042" stroke="#c93c41" stroke-width="3"/><rect x="278" y="1009" width="18" height="4" rx="2" fill="#fff" opacity="0.7"/></g>`;
+  // bathroom (middle right)
+  b += `<rect x="900" y="890" width="110" height="130" rx="55" fill="#fff" stroke="#9fd7cf" stroke-width="8"/><ellipse cx="955" cy="955" rx="36" ry="48" fill="#cfeff8"/>`;
+  b += `<path d="M640 1030 H880 Q880 1110 800 1110 H720 Q640 1110 640 1030Z" fill="#fff"/><rect x="630" y="1020" width="260" height="20" rx="10" fill="#f2f2f2"/>`;
+  b += `<g fill="#fff" stroke="#bfe6ef" stroke-width="3">${Array.from({ length: 9 }, (_, k) => `<circle cx="${660 + k * 26}" cy="${1018 - (k % 2) * 10}" r="${16 + (k % 3) * 4}"/>`).join('')}</g>`;
+  b += `<g transform="translate(860 1000)"><ellipse rx="22" ry="16" fill="#ffd23f"/><circle cx="-14" cy="-16" r="11" fill="#ffd23f"/><path d="M-25 -16 l-10 4 10 3Z" fill="#ff8a1e"/><circle cx="-16" cy="-19" r="2.5" fill="#2b1d16"/></g>`;
+  b += `<path d="M1050 860 q-20 40 0 80 M1040 900 q40 -20 30 -50" stroke="#4cc38a" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="1028" y="930" width="40" height="40" rx="6" fill="#ff9a3c"/>`;
+  // kitchen (bottom left)
+  b += `<rect x="160" y="1250" width="150" height="174" rx="8" fill="#fff"/><rect x="175" y="1300" width="120" height="100" rx="6" fill="#e6e6e6"/><circle cx="200" cy="1270" r="8" fill="#ff5a5f"/><circle cx="230" cy="1270" r="8" fill="#ff5a5f"/>`;
+  b += `<path d="M180 1240 h100 v-40 q-50 -16 -100 0Z" fill="#9aa3ad"/><path d="M215 1190 q10 -30 0 -50 M245 1190 q10 -30 0 -50" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>`;
+  b += `<rect x="380" y="1300" width="200" height="16" rx="6" fill="#a66b43"/><rect x="395" y="1316" width="14" height="108" fill="#a66b43"/><rect x="551" y="1316" width="14" height="108" fill="#a66b43"/>`;
+  b += `<path d="M440 1300 v-36 a40 40 0 0 1 80 0 v36Z" fill="#ff9cb8"/><path d="M440 1264 h80" stroke="#fff" stroke-width="8"/><circle cx="480" cy="1220" r="10" fill="#ff5a5f"/>`;
+  b += bunny({ x: 360, y: 1424, s: 0.55, fur: '#f4efe9', outfit: '#ff5a5f', flip: true });
+  // hall (bottom right): stairs, door and a pet puppy
+  b += `<rect x="900" y="1200" width="150" height="224" rx="70" fill="#4cc38a"/><rect x="900" y="1270" width="150" height="154" fill="#4cc38a"/><circle cx="975" cy="1260" r="30" fill="#cfeff8" stroke="#fff" stroke-width="6"/><circle cx="1025" cy="1340" r="8" fill="#ffd23f"/>`;
+  for (let k = 0; k < 5; k++)
+    b += `<rect x="${620 + k * 50}" y="${1404 - k * 52}" width="${300 - k * 50}" height="20" fill="#b5835a"/>`;
+  b += `<path d="M620 1424 L620 1404 M640 1404 L860 1196" stroke="#8a5a3c" stroke-width="8" stroke-linecap="round"/>`;
+  b += puppy({ x: 760, y: 1355, s: 0.34, p: PUPS.golden, tilt: -10, collar: '#3c8dde' });
+  // frame and floors over rooms
+  for (const fy of floors.slice(1, 3))
+    b += `<rect x="${L - 12}" y="${fy - 10}" width="${R - L + 24}" height="20" fill="#c48f5a"/>`;
+  b += `<rect x="${mid - 10}" y="${T}" width="20" height="${B - T}" fill="#c48f5a"/>`;
+  b += `<rect x="${L}" y="${T}" width="${R - L}" height="${B - T}" fill="none" stroke="#b5835a" stroke-width="26"/>`;
+  b += `<rect x="80" y="1450" width="1040" height="44" rx="10" fill="#9c6b45"/>`;
+  b += `<g>${[0, 1, 2].map((k) => flower(60 + k * 30, 1480 - (k % 2) * 14, ['#ff7aa2', '#ffd23f', '#b28dff'][k], 1.2)).join('')}</g>`;
+  b += `<rect x="40" y="1490" width="130" height="80" rx="12" fill="#ff9a3c"/>`;
+  void r;
+  return { w, h, svg: svg(w, h, b) };
+}
+
+function puppyBath() {
+  const w = 1400,
+    h = 1400,
+    r = rng(304);
+  let b = `<rect width="${w}" height="${h}" fill="#cdeef0"/>`;
+  for (let x = 0; x <= w; x += 70)
+    b += `<path d="M${x} 0 V700" stroke="#fff" stroke-width="4" opacity="0.8"/>`;
+  for (let y = 0; y <= 700; y += 70)
+    b += `<path d="M0 ${y} H${w}" stroke="#fff" stroke-width="4" opacity="0.8"/>`;
+  b += `<rect y="700" width="${w}" height="460" fill="#9fdcdf"/><rect y="690" width="${w}" height="20" fill="#fff"/>`;
+  b += `<rect y="1160" width="${w}" height="240" fill="#f7d7a8"/>`;
+  for (let x = 0; x < w; x += 100)
+    for (let y = 1160; y < h; y += 100)
+      if (((x + y) / 100) % 2)
+        b += `<rect x="${x}" y="${y}" width="100" height="100" fill="#f0c78f"/>`;
+  // window
+  b += `<rect x="120" y="140" width="260" height="300" rx="130" fill="#fff"/><rect x="140" y="160" width="220" height="260" rx="110" fill="#8fd2ff"/>`;
+  b +=
+    cloud(230, 290, 0.6) +
+    `<path d="M250 160 V420 M140 300 H360" stroke="#fff" stroke-width="12"/>`;
+  // shelf with bottles
+  b += `<rect x="520" y="430" width="300" height="18" rx="6" fill="#c48f5a"/>`;
+  b += `<rect x="545" y="350" width="50" height="80" rx="14" fill="#ff7aa2"/><rect x="558" y="330" width="24" height="24" rx="4" fill="#fff"/>`;
+  b += `<rect x="620" y="370" width="60" height="60" rx="16" fill="#a970ff"/><rect x="700" y="340" width="44" height="90" rx="12" fill="#4cc38a"/><rect x="712" y="318" width="20" height="26" rx="4" fill="#fff"/>`;
+  b += `<g transform="translate(790 400)"><path d="M-14 30 Q-24 -10 0 -30 Q24 -10 14 30Z" fill="#ffd23f"/></g>`;
+  // towel rail
+  b += `<rect x="1000" y="220" width="300" height="14" rx="7" fill="#b9bec4"/><path d="M1030 227 H1270 V540 Q1150 560 1030 540Z" fill="#ff9a3c"/>`;
+  for (let k = 0; k < 4; k++)
+    b += `<rect x="1030" y="${300 + k * 60}" width="240" height="18" fill="#fff" opacity="0.6"/>`;
+  // puppy in the tub
+  b += puppy({ x: 700, y: 790, s: 1.7, p: PUPS.golden, tilt: -8, collar: '#3c8dde', tail: false });
+  // foam hat
+  b += `<g fill="#fff" stroke="#d7eef7" stroke-width="3"><circle cx="660" cy="600" r="36"/><circle cx="710" cy="585" r="44"/><circle cx="760" cy="605" r="32"/><circle cx="700" cy="545" r="28"/></g>`;
+  // tub
+  b += `<path d="M190 860 H1210 Q1200 1110 980 1120 H420 Q200 1110 190 860Z" fill="#ffffff"/>`;
+  b += `<path d="M230 930 Q240 1080 420 1092 H980 Q1160 1080 1170 930" fill="none" stroke="#e3f2f6" stroke-width="18"/>`;
+  b += `<rect x="160" y="840" width="1080" height="44" rx="22" fill="#f4f8fa"/>`;
+  b += `<path d="M330 1110 l-30 70 h60 l10 -70Z M1070 1110 l30 70 h-60 l-10 -70Z" fill="#f2b84b"/>`;
+  b += `<rect x="1180" y="700" width="20" height="150" rx="8" fill="#b9bec4"/><path d="M1190 700 q0 -50 -60 -50 h-40" stroke="#b9bec4" stroke-width="20" fill="none" stroke-linecap="round"/>`;
+  // paws on the rim
+  b += `<ellipse cx="560" cy="848" rx="44" ry="26" fill="${PUPS.golden.light}"/><ellipse cx="840" cy="848" rx="44" ry="26" fill="${PUPS.golden.light}"/>`;
+  b += `<path d="M538 838 v14 M560 834 v16 M582 838 v14 M818 838 v14 M840 834 v16 M862 838 v14" stroke="${PUPS.golden.shade}" stroke-width="4" stroke-linecap="round"/>`;
+  // foam along the rim
+  b += `<g fill="#fff" stroke="#d7eef7" stroke-width="3">`;
+  for (let x = 200; x < 1220; x += 34) {
+    if (x > 505 && x < 615) continue;
+    if (x > 785 && x < 895) continue;
+    b += `<circle cx="${f(x + r() * 10)}" cy="${f(838 + r() * 18)}" r="${f(22 + r() * 18)}"/>`;
+  }
+  b += `</g>`;
+  // duck
+  b += `<g transform="translate(1040 800)"><ellipse cx="0" cy="10" rx="64" ry="42" fill="#ffd23f"/><path d="M40 -10 q40 -10 34 30 q-20 -6 -40 0Z" fill="#ffd23f"/><circle cx="-34" cy="-34" r="34" fill="#ffd23f"/><path d="M-66 -32 q-30 2 -32 12 q20 10 34 0Z" fill="#ff8a1e"/><circle cx="-40" cy="-42" r="6" fill="#2b1d16"/><circle cx="-38" cy="-44" r="2" fill="#fff"/><path d="M-10 8 q30 18 50 -4" stroke="#f2b417" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+  // floating bubbles
+  for (let i = 0; i < 26; i++) {
+    const x = 120 + r() * 1160,
+      y = 80 + r() * 640,
+      rad = 12 + r() * 34;
+    if (x > 980 && y < 560) continue;
+    if (Math.hypot(x - 700, y - 640) < 230 || Math.hypot(x - 250, y - 290) < 190) continue;
+    b += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rad)}" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="4"/><ellipse cx="${f(x - rad * 0.35)}" cy="${f(y - rad * 0.4)}" rx="${f(rad * 0.25)}" ry="${f(rad * 0.15)}" fill="#fff" transform="rotate(-35 ${f(x - rad * 0.35)} ${f(y - rad * 0.4)})"/>`;
+  }
+  // bath mat
+  b += `<rect x="420" y="1220" width="560" height="120" rx="40" fill="#ff9cb8"/>`;
+  for (let k = 0; k < 9; k++)
+    b += `<circle cx="${460 + k * 60}" cy="1280" r="12" fill="#fff" opacity="0.6"/>`;
+  return { w, h, svg: svg(w, h, b) };
+}
+
 const starters = [
   ['animals', 'fox-in-the-meadow', fox],
   ['animals', 'night-owl', owl],
@@ -408,6 +870,10 @@ const starters = [
   ['landscapes', 'seaside-village', village],
   ['patterns', 'rainbow-tiles', tiles],
   ['patterns', 'color-bubbles', bubbles],
+  ['puppies-and-dollhouses', 'puppies-in-the-backyard', backyardPuppies],
+  ['puppies-and-dollhouses', 'puppy-birthday-party', puppyParty],
+  ['puppies-and-dollhouses', 'bunny-dollhouse', bunnyDollhouse],
+  ['puppies-and-dollhouses', 'puppy-bath-time', puppyBath],
 ];
 
 for (const [cat, name, fn] of starters) {
@@ -427,6 +893,7 @@ await writeFile(
         animals: { order: 1 },
         landscapes: { order: 2 },
         patterns: { order: 3 },
+        'puppies-and-dollhouses': { order: 0, title: 'Puppies & Dollhouses' },
       },
       images: {
         'animals/fox-in-the-meadow.jpg': { order: 1, credit: 'Original illustration' },
@@ -437,6 +904,16 @@ await writeFile(
         'landscapes/seaside-village.jpg': { order: 3, credit: 'Original illustration' },
         'patterns/rainbow-tiles.jpg': { order: 1, credit: 'Original pattern' },
         'patterns/color-bubbles.jpg': { order: 2, credit: 'Original pattern' },
+        'puppies-and-dollhouses/puppies-in-the-backyard.jpg': {
+          order: 1,
+          credit: 'Original illustration',
+        },
+        'puppies-and-dollhouses/puppy-birthday-party.jpg': {
+          order: 2,
+          credit: 'Original illustration',
+        },
+        'puppies-and-dollhouses/bunny-dollhouse.jpg': { order: 3, credit: 'Original illustration' },
+        'puppies-and-dollhouses/puppy-bath-time.jpg': { order: 4, credit: 'Original illustration' },
       },
     },
     null,

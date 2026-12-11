@@ -8,6 +8,10 @@
     },
     "patterns": {
       "order": 3
+    },
+    "puppies-and-dollhouses": {
+      "order": 0,
+      "title": "Puppies & Dollhouses"
     }
   },
   "images": {
@@ -42,6 +46,22 @@
     "patterns/color-bubbles.jpg": {
       "order": 2,
       "credit": "Original pattern"
+    },
+    "puppies-and-dollhouses/puppies-in-the-backyard.jpg": {
+      "order": 1,
+      "credit": "Original illustration"
+    },
+    "puppies-and-dollhouses/puppy-birthday-party.jpg": {
+      "order": 2,
+      "credit": "Original illustration"
+    },
+    "puppies-and-dollhouses/bunny-dollhouse.jpg": {
+      "order": 3,
+      "credit": "Original illustration"
+    },
+    "puppies-and-dollhouses/puppy-bath-time.jpg": {
+      "order": 4,
+      "credit": "Original illustration"
     }
   }
 }
