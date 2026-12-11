@@ -16,7 +16,7 @@ export function stashSave(s: SaveData): void {
 }
 
 async function applyStashed(): Promise<void> {
-  let keys: string[] = [];
+  let keys: string[];
   try {
     keys = Object.keys(localStorage).filter((k) => k.startsWith(STASH));
   } catch {

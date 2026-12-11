@@ -487,6 +487,31 @@ export class Game {
     if (this.paused || e.altKey || e.ctrlKey || e.metaKey) return;
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    const pan: Record<string, [number, number]> = {
+      ArrowLeft: [60, 0],
+      ArrowRight: [-60, 0],
+      ArrowUp: [0, 60],
+      ArrowDown: [0, -60],
+    };
+    if (pan[e.key]) {
+      e.preventDefault();
+      this.scene.panByPixels(...pan[e.key]!);
+      return;
+    }
+    if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      const r = this.scene.canvas.getBoundingClientRect();
+      this.scene.zoomAt(
+        e.key === '-' || e.key === '_' ? 1.2 : 1 / 1.2,
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      this.fit();
+      return;
+    }
     if ((e.key === 'r' || e.key === 'R') && this.save.rotation) {
       const m = this.mode;
       let piece = -1;

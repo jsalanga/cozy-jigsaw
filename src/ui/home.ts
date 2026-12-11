@@ -8,7 +8,7 @@ function progressRing(p: number): SVGSVGElement {
   const r = 15,
     c = 2 * Math.PI * r;
   return svg(
-    `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" fill="rgba(255,255,255,.92)" stroke="#e9dccb" stroke-width="4"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="#2a9d8f" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`,
+    `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" fill="rgba(255,255,255,.92)" stroke="#e9dccb" stroke-width="4"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="#1c6f66" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`,
     'ring',
   );
 }
